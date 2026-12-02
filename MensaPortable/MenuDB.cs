@@ -158,8 +158,68 @@ namespace MensaPortable
 
         #region Importer
 
+        public sealed class NewDayImportResult
+        {
+            public int ValidPages { get; set; }
+            public int InvalidPages { get; set; }
+            public int ImportedDishes { get; set; }
+            public bool IsComplete(int expected, int received, bool downloadError) =>
+                !downloadError && received == expected && ValidPages == expected &&
+                InvalidPages == 0;
+        }
+
+        // A valid empty plan removes its old day; an invalid response leaves it untouched.
+        public NewDayImportResult ImportNewDays(IEnumerable<(string Html, string Mensa, int MensaId, DateTime Date)> sources,
+            DateTime? keepFrom = null, DateTime? keepThrough = null,
+            IReadOnlyDictionary<(string Mensa, DateTime Date), (string Html, int MensaId)> englishPages = null)
+        {
+            var status = new NewDayImportResult();
+            var replacements = new Dictionary<(string Mensa, DateTime Date), List<Dish>>();
+            foreach (var source in sources)
+            {
+                var parsed = NewStwParser.ParseDay(source.Html, source.Mensa, source.MensaId, source.Date);
+                if (!parsed.Valid) { status.InvalidPages++; continue; }
+                if (englishPages != null && englishPages.TryGetValue((source.Mensa, source.Date.Date), out var englishPage))
+                {
+                    var english = NewStwParser.ParseDay(englishPage.Html, source.Mensa, englishPage.MensaId, source.Date);
+                    if (english.Valid && CanPairTranslations(parsed.Items, english.Items))
+                        for (var i = 0; i < parsed.Items.Count; i++)
+                            parsed.Items[i].NameEnglish = english.Items[i].Name;
+                }
+                status.ValidPages++;
+                status.ImportedDishes += parsed.Items.Count;
+                replacements[(source.Mensa, source.Date.Date)] = parsed.Items;
+            }
+            if (replacements.Count == 0) return status;
+            foreach (var pair in replacements)
+            {
+                Dishes.RemoveAll(d => d.Mensa == pair.Key.Mensa && d.Date.Date == pair.Key.Date);
+                Dishes.AddRange(pair.Value);
+            }
+            if (keepFrom.HasValue) Dishes.RemoveAll(d => d.Date.Date < keepFrom.Value.Date);
+            if (keepThrough.HasValue) Dishes.RemoveAll(d => d.Date.Date > keepThrough.Value.Date);
+            return status;
+        }
+
+        // The website exposes no stable dish ID. Reject the entire translated day if
+        // its ordered rows or price signatures differ; repeated prices alone are fine.
+        private static bool CanPairTranslations(IReadOnlyList<Dish> german, IReadOnlyList<Dish> english)
+        {
+            if (german.Count != english.Count) return false;
+            for (var i = 0; i < german.Count; i++)
+            {
+                var de = german[i];
+                var en = english[i];
+                if (de.IsSideDish != en.IsSideDish || de.StudentPrice != en.StudentPrice ||
+                    de.StaffPrice != en.StaffPrice || de.GuestPrice != en.GuestPrice)
+                    return false;
+            }
+            return true;
+        }
+
         public bool ImportFromSources(Dictionary<string, string> sourcesFromMensa)
         {
+            if (sourcesFromMensa == null || sourcesFromMensa.Count == 0) return false;
             foreach (KeyValuePair<string, string> s in sourcesFromMensa)
             {
                 if (!ImportFromSource(s.Key, s.Value))
@@ -243,7 +303,7 @@ namespace MensaPortable
                 }
 
 
-                return true;
+                return matches.Count > 0;
             }
             catch (Exception ex)
             {
@@ -353,6 +413,7 @@ namespace MensaPortable
             if (dishes == null)
                 return false;
 
+            Dishes.Clear();
             Dishes.AddRange(dishes);
             return true;
         }
@@ -383,7 +444,7 @@ namespace MensaPortable
                 .OrderBy(dish => dish.Date)
                 .FirstOrDefault();
 
-            return nextDish?.Date ?? dt;
+            return nextDish?.Date ?? MenuDB.Instance.Dishes.Max(dish => dish.Date);
 
 
         }

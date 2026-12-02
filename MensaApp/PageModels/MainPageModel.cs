@@ -142,10 +142,7 @@ namespace MensaApp.PageModels
                 //IsBusy = true;
                 IsRefreshing = true;
 
-                if (MenuDB.Instance.IsOutdated())
-                {
-                    await mensaAdapter.CatchMensaDataAsync();
-                }
+                await mensaAdapter.CatchMensaDataAsync();
                 
                 DateTime next = MenuDB.Instance.getNextAvailableDay(this.Date);
                 await MainThread.InvokeOnMainThreadAsync(() => this.Date = next );
@@ -262,8 +259,8 @@ namespace MensaApp.PageModels
         [RelayCommand]
         private async Task Appearing()
         {
-            LoadData();
-            if (MenuDB.Instance.IsOutdated())
+            await LoadData();
+            if (MenuDB.Instance.IsOutdated() && !mensaAdapter.WasUpdatedToday)
                 dialog.ShowSnackInfoAsync(AppRessources.OutdatedLoading,10);
 
             // Get the last selected Mensa

@@ -93,6 +93,20 @@
                 </Grid>
             </Border>
 
+            <Label Text="{x:Static res:AppRessources.PriceGroupTitle}" Style="{StaticResource SectionTitleStyle}" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="4">
+                    <Picker Title="{x:Static res:AppRessources.PriceGroupTitle}"
+                            ItemsSource="{Binding PriceGroups}"
+                            SelectedIndex="{Binding SelectedPriceGroupIndex, Mode=TwoWay}"
+                            TextColor="{AppThemeBinding Light={StaticResource PrimaryTextLight}, Dark={StaticResource PrimaryTextDark}}" />
+                    <Label Text="{x:Static res:AppRessources.PriceGroupDescription}"
+                           Style="{StaticResource RowDetailStyle}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Section 2 -->
             <Label Text="{x:Static res:AppRessources.MensenTitle}" Style="{StaticResource SectionTitleStyle}" />
 

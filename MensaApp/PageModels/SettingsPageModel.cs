@@ -41,6 +41,7 @@ namespace MensaApp.PageModels
         {
             mensaAdapter = mensa;
             dialog = d;
+            SelectedPriceGroupIndex = App.PriceGroup;
 
             // Get Current Config
             var allmens = mensaAdapter.Mensen.Keys;
@@ -72,6 +73,22 @@ namespace MensaApp.PageModels
         [ObservableProperty]
         private bool onlyMainDishes;
 
+        public IReadOnlyList<string> PriceGroups { get; } = new[]
+        {
+            AppRessources.PriceGroupStudents,
+            AppRessources.PriceGroupStaff,
+            AppRessources.PriceGroupExternal
+        };
+
+        [ObservableProperty]
+        private int selectedPriceGroupIndex;
+
+        partial void OnSelectedPriceGroupIndexChanged(int value)
+        {
+            if (value >= 0)
+                App.PriceGroup = value;
+        }
+
         [ObservableProperty]
         private ObservableCollection<MensaToggleItem> mensen = new ObservableCollection<MensaToggleItem>();
 
@@ -83,9 +100,8 @@ namespace MensaApp.PageModels
             if (!resp)
                 return;
 
-            MenuDB.Instance.Reset();
             dialog.ShowSnackInfoAsync(AppRessources.OutdatedLoading, 10);
-            await mensaAdapter.CatchMensaDataAsync();
+            await mensaAdapter.CatchMensaDataAsync(forceRefresh: true);
 
             // Hier: Daten neu laden (am besten mit IsBusy + UI-Feedback)
             // await _dataService.ReloadAsync();

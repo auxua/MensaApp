@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -257,5 +257,20 @@
   </data>
   <data name="ReloadDataSubline" xml:space="preserve">
     <value>Kann einige Sekunden dauern</value>
+  </data>
+  <data name="PriceGroupTitle" xml:space="preserve">
+    <value>Preisgruppe</value>
+  </data>
+  <data name="PriceGroupStudents" xml:space="preserve">
+    <value>Studierende</value>
+  </data>
+  <data name="PriceGroupStaff" xml:space="preserve">
+    <value>Hochschulbeschäftigte</value>
+  </data>
+  <data name="PriceGroupExternal" xml:space="preserve">
+    <value>Externe</value>
+  </data>
+  <data name="PriceGroupDescription" xml:space="preserve">
+    <value>Legt fest, welcher Preis bei Gerichten angezeigt wird.</value>
   </data>
 </root>

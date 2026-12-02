@@ -23,6 +23,18 @@ namespace MensaApp
         #region Settings/Config
 
         public const string Config_OnlyMainDishes = "Config_OnlyMainDishes";
+        private const string Config_PriceGroup = "Config_PriceGroup";
+
+        // 0 = students, 1 = university staff, 2 = external guests.
+        public static int PriceGroup
+        {
+            get
+            {
+                int group = Preferences.Default.Get(Config_PriceGroup, 0);
+                return group is >= 0 and <= 2 ? group : 0;
+            }
+            set => Preferences.Default.Set(Config_PriceGroup, value is >= 0 and <= 2 ? value : 0);
+        }
 
         public static bool MensaActive(string name)
         {
