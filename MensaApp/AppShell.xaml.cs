@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
-using Syncfusion.Maui.Toolkit.Themes;
 using Font = Microsoft.Maui.Font;
 
 namespace MensaApp
@@ -10,8 +9,6 @@ namespace MensaApp
         public AppShell()
         {
             InitializeComponent();
-            var currentTheme = Application.Current!.RequestedTheme;
-            ThemeSegmentedControl.SelectedIndex = currentTheme == AppTheme.Light ? 0 : 1;
         }
         public static async Task DisplaySnackbarAsync(string message)
         {
@@ -44,23 +41,5 @@ namespace MensaApp
             await toast.Show(cts.Token);
         }
 
-        private void SfSegmentedControl_SelectionChanged(object? sender, Syncfusion.Maui.Toolkit.SegmentedControl.SelectionChangedEventArgs e)
-        {
-            switch(e.NewIndex)
-            {
-                case 0:
-                    // Light theme
-                    Application.Current!.UserAppTheme = AppTheme.Light;
-                    break;
-                case 1:
-                    // System theme
-                    Application.Current!.UserAppTheme = AppTheme.Unspecified;
-                    break;
-                case 2:
-                    // Dark theme
-                    Application.Current!.UserAppTheme = AppTheme.Dark;
-                    break;
-            }
-        }
     }
 }

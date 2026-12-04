@@ -5,20 +5,69 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
+    <!-- Warm lavender daylight palette; dark Glow* values below remain unchanged. -->
+    <Color x:Key="GlowLightBackground">#F7F2FA</Color>
+    <Color x:Key="GlowLightSurface">#FFFBFF</Color>
+    <Color x:Key="GlowLightImageSurface">#EAD9F0</Color>
+    <Color x:Key="GlowLightTagSurface">#EEE3F5</Color>
+    <Color x:Key="GlowLightText">#281D37</Color>
+    <Color x:Key="GlowLightMuted">#635672</Color>
+    <Color x:Key="GlowLightLavender">#68499D</Color>
+    <Color x:Key="GlowLightApricot">#935025</Color>
+    <Color x:Key="GlowLightStroke">#D8C7E4</Color>
+    <Color x:Key="GlowLightButton">#E8D9F1</Color>
+    <Color x:Key="GlowLightSelected">#E8D8F3</Color>
+    <Color x:Key="GlowDarkStroke">#514168</Color>
+    <Color x:Key="GlowDarkButton">#504063</Color>
+    <Color x:Key="GlowDarkSelected">#45315F</Color>
+
+    <LinearGradientBrush x:Key="GlowLightSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFDFF" Offset="0" />
+        <GradientStop Color="#F2EAF9" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlowDarkSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#40335D" Offset="0" />
+        <GradientStop Color="#291F40" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlowLightHeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E8D7F5" Offset="0" />
+        <GradientStop Color="#F9EAF1" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlowDarkHeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#3A285D" Offset="0" />
+        <GradientStop Color="#221934" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="GlowLightImageBrush" Center="0.35,0.25" Radius="0.8">
+        <GradientStop Color="#FCE6DF" Offset="0" />
+        <GradientStop Color="#DCC7ED" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowDarkImageBrush" Center="0.35,0.25" Radius="0.8">
+        <GradientStop Color="#8866A1" Offset="0" />
+        <GradientStop Color="#443057" Offset="1" />
+    </RadialGradientBrush>
+
+    <Color x:Key="GlowBackground">#110E20</Color>
+    <Color x:Key="GlowSurfaceColor">#302744</Color>
+    <Color x:Key="GlowImageSurface">#463758</Color>
+    <Color x:Key="GlowTagSurface">#4A3B60</Color>
+    <Color x:Key="GlowText">#FAF7FF</Color>
+    <Color x:Key="GlowMuted">#D6CCE9</Color>
+    <Color x:Key="GlowLavender">#CAB6FF</Color>
+    <Color x:Key="GlowApricot">#FFB98D</Color>
+    <Color x:Key="Primary">#8065C9</Color>
+    <Color x:Key="PrimaryDark">#CAB6FF</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>
     <Color x:Key="Secondary">#DFD8F7</Color>
     <Color x:Key="SecondaryDarkText">#9880e5</Color>
     <Color x:Key="Tertiary">#2B0B98</Color>
 
-    <Color x:Key="DarkBackground">#17171a</Color>
-    <Color x:Key="LightOnDarkBackground">#C3C3C3</Color>
-    <Color x:Key="LightBackground">#F2F2F2</Color>
-    <Color x:Key="DarkOnLightBackground">#0D0D0D</Color>
+    <Color x:Key="DarkBackground">#110E20</Color>
+    <Color x:Key="LightOnDarkBackground">#FAF7FF</Color>
+    <Color x:Key="LightBackground">#F7F2FA</Color>
+    <Color x:Key="DarkOnLightBackground">#281D37</Color>
 
-    <Color x:Key="LightSecondaryBackground">#E0E0E0</Color>
-    <Color x:Key="DarkSecondaryBackground">#222228</Color>
+    <Color x:Key="LightSecondaryBackground">#FFFBFF</Color>
+    <Color x:Key="DarkSecondaryBackground">#302744</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

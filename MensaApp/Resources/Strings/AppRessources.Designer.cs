@@ -242,6 +242,20 @@ namespace MensaApp.Resources.Strings {
                 return ResourceManager.GetString("MensaSelect", resourceCulture);
             }
         }
+
+        public static string MenuTitle => ResourceManager.GetString("MenuTitle", resourceCulture);
+
+        public static string MenuSubtitle => ResourceManager.GetString("MenuSubtitle", resourceCulture);
+
+        public static string SelectedMensa => ResourceManager.GetString("SelectedMensa", resourceCulture);
+
+        public static string ChangeMensa => ResourceManager.GetString("ChangeMensa", resourceCulture);
+
+        public static string ThemeTitle => ResourceManager.GetString("ThemeTitle", resourceCulture);
+
+        public static string PreviousDateDescription => ResourceManager.GetString("PreviousDateDescription", resourceCulture);
+
+        public static string NextDateDescription => ResourceManager.GetString("NextDateDescription", resourceCulture);
         
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die (De)Activate Canteens ähnelt.

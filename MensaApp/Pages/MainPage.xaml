@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:pageModels="clr-namespace:MensaApp.PageModels"             
+             xmlns:pageModels="clr-namespace:MensaApp.PageModels"
              xmlns:controls="clr-namespace:MensaApp.Pages.Controls"
              xmlns:pullToRefresh="clr-namespace:Syncfusion.Maui.Toolkit.PullToRefresh;assembly=Syncfusion.Maui.Toolkit"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
@@ -10,187 +10,61 @@
              x:Class="MensaApp.Pages.MainPage"
              x:DataType="pageModels:MainPageModel"
              x:Name="OverviewPage"
-             Title="Mensa">
-
+             Title="Mensa"
+             BackgroundColor="{AppThemeBinding Light={StaticResource GlowLightBackground}, Dark={StaticResource GlowBackground}}">
     <ContentPage.Behaviors>
-        <toolkit:EventToCommandBehavior
-                BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}"
-                EventName="NavigatedTo"
-                Command="{Binding NavigatedToCommand}" />
-        <toolkit:EventToCommandBehavior
-                BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}"
-                EventName="NavigatedFrom"
-                Command="{Binding NavigatedFromCommand}" />
-        <toolkit:EventToCommandBehavior
-                BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}"
-                EventName="Appearing"                
-                Command="{Binding AppearingCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}" EventName="NavigatedTo" Command="{Binding NavigatedToCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}" EventName="NavigatedFrom" Command="{Binding NavigatedFromCommand}" />
+        <toolkit:EventToCommandBehavior BindingContext="{Binding Path=BindingContext, Source={x:Reference OverviewPage}, x:DataType=ContentPage}" EventName="Appearing" Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
-
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
-        </ResourceDictionary>
-    </ContentPage.Resources>
-
-    <Grid>
-        <pullToRefresh:SfPullToRefresh
-            IsRefreshing="{Binding IsRefreshing}">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Row="0" IsClippedToBounds="True" Padding="24,20,24,24" Background="{AppThemeBinding Light={StaticResource GlowLightHeroBrush}, Dark={StaticResource GlowDarkHeroBrush}}">
+            <!-- The fixed-height decorative layer cannot enlarge the header's Auto row. -->
+            <Grid HeightRequest="100" VerticalOptions="Start" InputTransparent="True"
+                  AutomationProperties.IsInAccessibleTree="False">
+                <Image Source="glow_halo.png" WidthRequest="260" HeightRequest="260"
+                       HorizontalOptions="End" VerticalOptions="Start"
+                       TranslationX="40" TranslationY="-80" InputTransparent="True"
+                       AutomationProperties.IsInAccessibleTree="False" />
+            </Grid>
+            <VerticalStackLayout Spacing="8">
+                <Label Text="MENSA AACHEN" FontSize="12" FontAttributes="Bold" CharacterSpacing="2" TextColor="{AppThemeBinding Light={StaticResource GlowLightApricot}, Dark={StaticResource GlowApricot}}" />
+                <Label Text="{x:Static res:AppRessources.MenuTitle}" FontSize="28" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource GlowLightText}, Dark={StaticResource GlowText}}" SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="{x:Static res:AppRessources.MenuSubtitle}" FontSize="13" TextColor="{AppThemeBinding Light={StaticResource GlowLightMuted}, Dark={StaticResource GlowMuted}}" LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </Grid>
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" RowSpacing="10" Padding="18,10,18,0">
+        <Border Grid.Row="0" Style="{StaticResource GlowSurface}" Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{x:Static res:AppRessources.SelectedMensa}" FontSize="10" FontAttributes="Bold" CharacterSpacing="1" TextColor="{AppThemeBinding Light={StaticResource GlowLightApricot}, Dark={StaticResource GlowApricot}}" />
+                    <Label Text="{Binding CurrentMensa}" FontSize="18" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource GlowLightText}, Dark={StaticResource GlowText}}" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="{x:Static res:AppRessources.ChangeMensa}" Command="{Binding SelectMensaCommand}" Style="{StaticResource GlowNavButton}" SemanticProperties.Description="{x:Static res:AppRessources.MensaSelect}" />
+            </Grid>
+        </Border>
+        <Border Grid.Row="1" Style="{StaticResource GlowSurface}" Padding="6">
+            <Grid ColumnDefinitions="52,*,52" ColumnSpacing="4">
+                <Button Grid.Column="0" Text="‹" FontSize="26" Command="{Binding PreviousDateCommand}" Style="{StaticResource GlowNavButton}" SemanticProperties.Description="{x:Static res:AppRessources.PreviousDateDescription}" />
+                <Label Grid.Column="1" Text="{Binding Date, StringFormat='{0:dddd, dd. MMMM}'}" TextColor="{AppThemeBinding Light={StaticResource GlowLightText}, Dark={StaticResource GlowText}}" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap" />
+                <Button Grid.Column="2" Text="›" FontSize="26" Command="{Binding NextDateCommand}" Style="{StaticResource GlowNavButton}" SemanticProperties.Description="{x:Static res:AppRessources.NextDateDescription}" />
+            </Grid>
+        </Border>
+        <pullToRefresh:SfPullToRefresh Grid.Row="2" IsRefreshing="{Binding IsRefreshing}">
             <pullToRefresh:SfPullToRefresh.PullableContent>
-                <!--<ScrollView>-->
-                    <Grid Padding="{StaticResource LayoutPadding}" RowSpacing="{StaticResource LayoutSpacing}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <!--<Label Grid.Row="0" Text="Task Categories" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level1"/>
-                        <controls:CategoryChart Grid.Row="1" />-->
-                        <!--<Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0 0 10 0">
-                            <Button Grid.Column="0" Text="&lt;" Padding="0 30 0 30" Command="{Binding PreviousMensaCommand}" />
-                            <Label Grid.Column="1" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" Style="{StaticResource Title2}" Text="{Binding CurrentMensa}" />
-                            <Button Grid.Column="2" Text="&gt;" Padding="0 30 0 30" Command="{Binding NextMensaCommand}" />
-                        </Grid>-->
-
-                    <Grid Grid.Row="0" ColumnDefinitions="*,*" Margin="0,0,10,0">
-                        <Label Padding="0,0,10,0" Grid.Column="0" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" Style="{StaticResource Title2}" Text="{Binding CurrentMensa}" />
-                        <!--<Button Grid.Column="2" Text="Select 🔻" Padding="0,30,0,30" Command="{Binding SelectMensaCommand}" />-->
-
-                        <!--<Button
-                            Grid.Column="2"
-                            Text="{x:Static res:AppRessources.SelectionText}"
-                            ImageSource="{StaticResource SelectionIcon}"
-                            ContentLayout="Right,8"
-                            Padding="0,30,0,30"
-                            Command="{Binding SelectMensaCommand}" />-->
-
-
-                        <Border
-                            Grid.Column="2"
-                            Padding="0,30,0,30"
-                            Background="{StaticResource Primary}"
-                            StrokeThickness="0">
-
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SelectMensaCommand}" />
-                                </Border.GestureRecognizers>
-
-                                <HorizontalStackLayout
-                                    Spacing="8"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center">
-
-                                <Label
-                                    Text="{x:Static res:AppRessources.SelectionText}"
-                                    TextColor="{StaticResource LightOnDarkBackground}"
-                                    FontAttributes="Bold"
-                                    VerticalOptions="Center"
-                                    VerticalTextAlignment="Center" />
-
-                                <Image
-                                    Source="{StaticResource SelectionIcon}"
-                                    Margin="0,4,0,0"
-                                    WidthRequest="18"
-                                    HeightRequest="18"
-                                    VerticalOptions="Center" />
-
-                            </HorizontalStackLayout>
-                        </Border>
-
-                    </Grid>
-
-                    <!--<StackLayout Grid.Row="0"
-                                     VerticalOptions="Center"
-                                     HorizontalOptions="Center"
-                                     Orientation="Horizontal">
-                            <Button Text="&lt;" />
-                            <Label Text="{Binding CurrentMensa}" />
-                            <Button Text="&gt;" />
-                        </StackLayout>-->
-                                     
-
-                                     
-                        <!--<Label Grid.Row="1" Text="Mensa XXX"  Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level1"/>-->
-                        <!--
-                        <CollectionView Grid.Row="3" ItemsSource="{Binding Projects}"
-                                        Margin="-7.5,0"
-                                        MinimumHeightRequest="250"
-                                        x:Name="ProjectsCollectionView"
-                                        SelectionMode="Single"
-                                        SelectedItem="{Binding SelectedProject}"
-                                        SelectionChangedCommand="{Binding NavigateToProjectCommand, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:MainPageModel}"
-                                        SelectionChangedCommandParameter="{Binding SelectedProject}">
-                            <CollectionView.ItemsLayout>
-                                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="7.5"/>
-                            </CollectionView.ItemsLayout>
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate x:DataType="models:Project">
-                                    <controls:ProjectCardView WidthRequest="200" />
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                        </CollectionView>
-                        -->
-
-                        <CollectionView Grid.Row="1"
-                            ItemsSource="{Binding CurrentDishes}"
-                            Margin="-7.5,0"
-                            ItemSizingStrategy="MeasureAllItems"
-                            x:Name="DishCollectionView"
-                            SelectionMode="None">
-
-                            <CollectionView.ItemsLayout>
-                                <!-- Vertical scroll, items flow left-to-right then wrap to next row -->
-                                <GridItemsLayout Orientation="Vertical"
-                                     Span="2"
-                                     HorizontalItemSpacing="7.5"
-                                     VerticalItemSpacing="7.5" />
-                            </CollectionView.ItemsLayout>
-
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate x:DataType="mensa:Dish">
-                                    <controls:DishCardView />
-                                </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                        </CollectionView>
-
-                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="10, 0, 0, 0">
-                            <Button Grid.Column="0" Text="&lt;" Padding="0, 30, 0, 30"  Command="{Binding PreviousDateCommand}" />
-                            <Label Grid.Column="1" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" Style="{StaticResource Title2}" Text="{Binding Date, StringFormat='{0:d}'}" />
-                            <Button Grid.Column="2" Text="&gt;" Padding="0, 30, 0, 30" Command="{Binding NextDateCommand}" />
-                        </Grid>
-
-
-                        <!--<Grid Grid.Row="4" MinimumHeightRequest="44">
-                            <Label Text="Tasks" Style="{StaticResource Title2}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1"/>
-                            <ImageButton 
-                                Source="{StaticResource IconClean}"
-                                HorizontalOptions="End"
-                                VerticalOptions="Center"
-                                Aspect="Center"
-                                HeightRequest="44"
-                                WidthRequest="44"
-                                IsVisible="{Binding HasCompletedTasks}"
-                                Command="{Binding CleanTasksCommand}"
-                                SemanticProperties.Description="Clean tasks" />
-                        </Grid>
-                        <VerticalStackLayout Grid.Row="5" Spacing="15"
-                            BindableLayout.ItemsSource="{Binding Tasks}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <controls:TaskView TaskCompletedCommand="{Binding TaskCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:MainPageModel}" />
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                        -->
-                    </Grid>
-                <!--</ScrollView>-->
+                <CollectionView x:Name="DishCollectionView" ItemsSource="{Binding CurrentDishes}" ItemSizingStrategy="MeasureAllItems" SelectionMode="None" Margin="0,0,0,14">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="mensa:Dish">
+                            <controls:DishCardView />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
             </pullToRefresh:SfPullToRefresh.PullableContent>
         </pullToRefresh:SfPullToRefresh>
-
-        <!--<controls:AddButton 
-            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
-            Command="{Binding AddTaskCommand}"
-            SemanticProperties.Description="Reload..." />-->
+        </Grid>
+        <controls:BottomNavigationView Grid.Row="2" SelectedRoute="main" />
     </Grid>
 </ContentPage>

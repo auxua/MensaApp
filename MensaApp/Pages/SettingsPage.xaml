@@ -2,34 +2,37 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.SegmentedControl;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:controls="clr-namespace:MensaApp.Pages.Controls"
              xmlns:viewModels="clr-namespace:MensaApp.PageModels"
              xmlns:res="clr-namespace:MensaApp.Resources.Strings"
              x:Class="MensaApp.Pages.SettingsPage"
              x:DataType="viewModels:SettingsPageModel"
-             Title="{x:Static res:AppRessources.Settings}">
+             Title="{x:Static res:AppRessources.Settings}" BackgroundColor="{AppThemeBinding Light={StaticResource GlowLightBackground}, Dark={StaticResource GlowBackground}}">
 
     <ContentPage.Resources>
         <ResourceDictionary>
 
-            <Color x:Key="SettingsBgLight">#F6F6F6</Color>
-            <Color x:Key="SettingsBgDark">#121212</Color>
+            <Color x:Key="SettingsBgLight">#F7F2FA</Color>
+            <Color x:Key="SettingsBgDark">#110E20</Color>
 
-            <Color x:Key="CardBgLight">#FFFFFF</Color>
-            <Color x:Key="CardBgDark">#1E1E1E</Color>
+            <Color x:Key="CardBgLight">#FFFBFF</Color>
+            <Color x:Key="CardBgDark">#302744</Color>
 
-            <Color x:Key="PrimaryTextLight">#111111</Color>
-            <Color x:Key="PrimaryTextDark">#FFFFFF</Color>
+            <Color x:Key="PrimaryTextLight">#281D37</Color>
+            <Color x:Key="PrimaryTextDark">#FAF7FF</Color>
 
-            <Color x:Key="SecondaryTextLight">#666666</Color>
-            <Color x:Key="SecondaryTextDark">#BBBBBB</Color>
+            <Color x:Key="SecondaryTextLight">#635672</Color>
+            <Color x:Key="SecondaryTextDark">#D6CCE9</Color>
 
-            <Color x:Key="SeparatorLight">#E5E5E5</Color>
-            <Color x:Key="SeparatorDark">#2A2A2A</Color>
+            <Color x:Key="SeparatorLight">#D8C7E4</Color>
+            <Color x:Key="SeparatorDark">#514168</Color>
 
             <!-- Styles -->
             <Style x:Key="SectionTitleStyle" TargetType="Label">
-                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontSize" Value="12"/>
                 <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="CharacterSpacing" Value="1"/>
                 <Setter Property="TextColor"
                     Value="{AppThemeBinding Light={StaticResource SecondaryTextLight},
                                             Dark={StaticResource SecondaryTextDark}}" />
@@ -37,8 +40,9 @@
             </Style>
 
             <Style x:Key="CardStyle" TargetType="Border">
-                <Setter Property="StrokeThickness" Value="0"/>
-                <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
+                <Setter Property="StrokeThickness" Value="1"/>
+                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SeparatorLight}, Dark={StaticResource SeparatorDark}}"/>
+                <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
                 <Setter Property="Background"
                     Value="{AppThemeBinding Light={StaticResource CardBgLight},
                                          Dark={StaticResource CardBgDark}}" />
@@ -64,20 +68,31 @@
                 <Setter Property="HeightRequest" Value="1"/>
                 <Setter Property="HorizontalOptions" Value="Fill"/>
                 <Setter Property="Background"
-                    Value="{AppThemeBinding Light={StaticResource CardBgLight},
+                    Value="{AppThemeBinding Light={StaticResource SeparatorLight},
                                          Dark={StaticResource CardBgDark}}" />
             </Style>
 
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- <ContentPage.BackgroundColor> -->
-    <!--     {AppThemeBinding Light={StaticResource SettingsBgLight}, -->
-    <!--                 Dark={StaticResource SettingsBgDark}} -->
-    <!-- </ContentPage.BackgroundColor> -->
+    <Grid RowDefinitions="*,Auto">
+    <ScrollView Grid.Row="0">
+        <VerticalStackLayout Padding="18,16,18,24" Spacing="12">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
+            <Label Text="{x:Static res:AppRessources.ThemeTitle}" Style="{StaticResource SectionTitleStyle}" />
+            <Border Style="{StaticResource CardStyle}">
+                <sf:SfSegmentedControl x:Name="ThemeSegmentedControl"
+                    HorizontalOptions="Center" SelectionChanged="ThemeSegmentedControl_SelectionChanged"
+                    SegmentWidth="64" SegmentHeight="44">
+                    <sf:SfSegmentedControl.ItemsSource>
+                        <x:Array Type="{x:Type sf:SfSegmentItem}">
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconLight}" SemanticProperties.Description="Light mode" />
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconClean}" SemanticProperties.Description="System mode" />
+                            <sf:SfSegmentItem ImageSource="{StaticResource IconDark}" SemanticProperties.Description="Dark mode" />
+                        </x:Array>
+                    </sf:SfSegmentedControl.ItemsSource>
+                </sf:SfSegmentedControl>
+            </Border>
 
             <!-- Section 1 -->
             <Label Text="{x:Static res:AppRessources.FilterTitle}" Style="{StaticResource SectionTitleStyle}" />
@@ -100,7 +115,8 @@
                     <Picker Title="{x:Static res:AppRessources.PriceGroupTitle}"
                             ItemsSource="{Binding PriceGroups}"
                             SelectedIndex="{Binding SelectedPriceGroupIndex, Mode=TwoWay}"
-                            TextColor="{AppThemeBinding Light={StaticResource PrimaryTextLight}, Dark={StaticResource PrimaryTextDark}}" />
+                            TextColor="{AppThemeBinding Light={StaticResource PrimaryTextLight}, Dark={StaticResource PrimaryTextDark}}"
+                            TitleColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}" />
                     <Label Text="{x:Static res:AppRessources.PriceGroupDescription}"
                            Style="{StaticResource RowDetailStyle}"
                            LineBreakMode="WordWrap" />
@@ -184,4 +200,6 @@
 
         </VerticalStackLayout>
     </ScrollView>
+    <controls:BottomNavigationView Grid.Row="1" SelectedRoute="settings" />
+    </Grid>
 </ContentPage>

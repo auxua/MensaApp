@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:f="clr-namespace:Fonts"
+             xmlns:res="clr-namespace:MensaApp.Resources.Strings"
+             x:Class="MensaApp.Pages.Controls.BottomNavigationView"
+             BackgroundColor="{AppThemeBinding Light={StaticResource GlowLightBackground}, Dark={StaticResource GlowBackground}}">
+    <ContentView.Resources>
+        <Style x:Key="NavigationButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource GlowLightMuted}, Dark={StaticResource GlowMuted}}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="ContentLayout" Value="Top,3" />
+            <Setter Property="Padding" Value="3,5" />
+            <Setter Property="HeightRequest" Value="64" />
+        </Style>
+    </ContentView.Resources>
+    <Grid Padding="14,8,14,8" ColumnDefinitions="*,*,*" ColumnSpacing="4" BackgroundColor="{AppThemeBinding Light={StaticResource GlowLightBackground}, Dark={StaticResource GlowBackground}}">
+        <Button x:Name="MensaButton" Grid.Column="0" Text="Mensa" CommandParameter="main"
+                Style="{StaticResource NavigationButton}" Clicked="NavigationButton_Clicked">
+            <Button.ImageSource>
+                <FontImageSource Glyph="{x:Static f:FluentUI.food_24_regular}" FontFamily="{x:Static f:FluentUI.FontFamily}"
+                                 Size="22" Color="{AppThemeBinding Light={StaticResource GlowLightMuted}, Dark={StaticResource GlowMuted}}" />
+            </Button.ImageSource>
+        </Button>
+        <Button x:Name="SettingsButton" Grid.Column="1" Text="{x:Static res:AppRessources.Settings}" CommandParameter="settings"
+                Style="{StaticResource NavigationButton}" Clicked="NavigationButton_Clicked">
+            <Button.ImageSource>
+                <FontImageSource Glyph="{x:Static f:FluentUI.settings_cog_multiple_24_regular}" FontFamily="{x:Static f:FluentUI.FontFamily}"
+                                 Size="22" Color="{AppThemeBinding Light={StaticResource GlowLightMuted}, Dark={StaticResource GlowMuted}}" />
+            </Button.ImageSource>
+        </Button>
+        <Button x:Name="InfoButton" Grid.Column="2" Text="Info" CommandParameter="about"
+                Style="{StaticResource NavigationButton}" Clicked="NavigationButton_Clicked">
+            <Button.ImageSource>
+                <FontImageSource Glyph="{x:Static f:FluentUI.info_24_regular}" FontFamily="{x:Static f:FluentUI.FontFamily}"
+                                 Size="22" Color="{AppThemeBinding Light={StaticResource GlowLightMuted}, Dark={StaticResource GlowMuted}}" />
+            </Button.ImageSource>
+        </Button>
+    </Grid>
+</ContentView>

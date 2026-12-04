@@ -243,6 +243,27 @@
   <data name="MensaSelect" xml:space="preserve">
     <value>Mensa Auswählen</value>
   </data>
+  <data name="MenuTitle" xml:space="preserve">
+    <value>Speiseplan</value>
+  </data>
+  <data name="MenuSubtitle" xml:space="preserve">
+    <value>Eine Mensa. Ein Tag. Alles im Blick.</value>
+  </data>
+  <data name="SelectedMensa" xml:space="preserve">
+    <value>GEWÄHLTE MENSA</value>
+  </data>
+  <data name="ChangeMensa" xml:space="preserve">
+    <value>Wechseln ›</value>
+  </data>
+  <data name="ThemeTitle" xml:space="preserve">
+    <value>DARSTELLUNG</value>
+  </data>
+  <data name="PreviousDateDescription" xml:space="preserve">
+    <value>Vorheriger Tag</value>
+  </data>
+  <data name="NextDateDescription" xml:space="preserve">
+    <value>Nächster Tag</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
