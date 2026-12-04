@@ -103,3 +103,7 @@ dotnet publish MensaApp.csproj \
   -c Release \
   -p:RuntimeIdentifierOverride=win-x64
 ```
+
+## AI Notification
+
+The dish icons / SVG icons were created using support from AI tools.
