@@ -19,37 +19,30 @@ namespace MensaApp
 
         public MensaAdapter(IDialogService dialog) => dialogService = dialog;
 
-        public async Task<bool> CatchMensaDataAsync()
-        {
+        public bool WasUpdatedToday => Preferences.Default.Get("NewStwLastFetch", "") == DateTime.Today.ToString("yyyy-MM-dd");
 
+        public async Task<bool> CatchMensaDataAsync(bool forceRefresh = false)
+        {
             AppLoadStoreMenuDB sl = new AppLoadStoreMenuDB();
-#if DEBUG
-            // Debugging? Reset the internal storage
-            MenuDB.Instance.Reset(sl);
-#endif
-            // First, Load the Data from persistent storage
-            MenuDB.Instance.LoadDB(sl);
+            if (MenuDB.Instance.IsOutdated()) MenuDB.Instance.LoadDB(sl);
 
             // Check the latest Day of the data
-            if (!MenuDB.Instance.IsOutdated())
+            var today = DateTime.Today.ToString("yyyy-MM-dd");
+            if (!forceRefresh && WasUpdatedToday)
                 return true;
 
             // The data is Outdated! Try getting the new data
             try
             {
-                // Reset the whole Database to prevent too much Data on the Device
-                MenuDB.Instance.Reset(sl);
-
-                Dictionary<string, string> dict = await GetSourcesAsync(Mensen);
-
-                var res = await Task.Run(() =>
-                {
-                    var r = MenuDB.Instance.ImportFromSources(dict);
-                    MenuDB.Instance.StoreDB(sl);
-                    return r;
-                });
-
-                return res;
+                var englishPages = new Dictionary<(string Mensa, DateTime Date), (string Html, int MensaId)>();
+                var sources = await GetSourcesAsync(englishPages: englishPages);
+                var imported = await Task.Run(() => MenuDB.Instance.ImportNewDays(sources, DateTime.Today, DateTime.Today.AddDays(7), englishPages));
+                if (imported.ValidPages == 0) return false;
+                if (!MenuDB.Instance.StoreDB(sl)) return false;
+                if (!imported.IsComplete(45, sources.Count, DownloadError))
+                    return false;
+                Preferences.Default.Set("NewStwLastFetch", today);
+                return true;
             }
             catch (Exception ex)
             {
@@ -62,16 +55,23 @@ namespace MensaApp
         /// </summary>
         public Dictionary<string, Uri> Mensen = new Dictionary<string, Uri>()
         {
-            { "Academica", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/academica-w.html")},
-            { "Ahornstrasse", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/ahornstrasse-w.html")},
-            { "Bistro", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/templergraben-w.html")},
-            { "Bayernallee", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/bayernallee-w.html")},
-            { "Eupener Straße", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/eupenerstrasse-w.html")},
-            { "Mensa Vita", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/vita-w.html")},
-            { "Mensa Jülich", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/juelich-w.html")},
-            { "KMSC", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/kmac-w.html")},
-            { "Südpark", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/suedpark-w.html")},	
+            { "Academica", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3366")},
+            { "Ahornstrasse", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3363")},
+            { "Bistro", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=6138")},
+            { "Bayernallee", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3365")},
+            { "Eupener Straße", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3362")},
+            { "Mensa Vita", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3361")},
+            { "Mensa Jülich", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3364")},
+            { "KMSC", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3359")},
+            { "Südpark", new Uri("https://www.studierendenwerk-aachen.de/essen/?msp_mensa=3360")},
 			/*{ "Forum Cafete", new Uri("https://www.studierendenwerk-aachen.de/speiseplaene/forum-w.html")},*/
+        };
+
+        private static readonly Dictionary<string, int> EnglishMensaIds = new()
+        {
+            ["Bistro"] = 7084, ["Academica"] = 7085, ["Ahornstrasse"] = 7088,
+            ["Bayernallee"] = 7086, ["Eupener Straße"] = 7089, ["Mensa Jülich"] = 7087,
+            ["KMSC"] = 7091, ["Südpark"] = 7090, ["Mensa Vita"] = 6924
         };
 
         public List<string> GetAllMensen()
@@ -237,58 +237,74 @@ namespace MensaApp
 
         */
 
-        private readonly HttpClient _http = new();
+        private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(12) };
 
         /// <summary>
         /// creates a dictionary of the web source text and the MensaName
         /// </summary>
-        public async Task<Dictionary<string, string>> GetSourcesAsync(
-            Dictionary<string, Uri> urls,
-            CancellationToken ct = default)
+        public async Task<List<(string Html, string Mensa, int MensaId, DateTime Date)>> GetSourcesAsync(
+            CancellationToken ct = default,
+            IDictionary<(string Mensa, DateTime Date), (string Html, int MensaId)>? englishPages = null)
         {
             DownloadError = false;
-
-            // pro URL eine Task
-            var tasks = urls.Select(async kvp =>
+            var date = DateTime.Today;
+            var days = new List<DateTime>();
+            while (days.Count < 5)
             {
-                var mensaName = kvp.Key;
-                var uri = kvp.Value;
-
+                if (date.DayOfWeek != DayOfWeek.Saturday && date.DayOfWeek != DayOfWeek.Sunday) days.Add(date);
+                date = date.AddDays(1);
+            }
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            budget.CancelAfter(TimeSpan.FromSeconds(60));
+            using var concurrency = new SemaphoreSlim(3);
+            async Task<(string Html, string Mensa, int MensaId, DateTime Date)?> FetchAsync(string name, Uri baseUri, DateTime day)
+            {
                 try
                 {
-                    // "nur" HTML als Text
-                    var html = await _http.GetStringAsync(uri, ct);
-
-                    // kompatibel zu deinem bisherigen Format: key = source, value = mensaName
-                    return (ok: true, html: html, name: mensaName);
+                    await concurrency.WaitAsync(budget.Token);
+                    try
+                    {
+                        var id = int.Parse(System.Web.HttpUtility.ParseQueryString(baseUri.Query)["msp_mensa"]!);
+                        var uri = new Uri(baseUri + "&msp_day=" + day.ToString("yyyy-MM-dd"));
+                        return (await _http.GetStringAsync(uri, budget.Token), name, id, day);
+                    }
+                    finally { concurrency.Release(); }
                 }
-                catch
-                {
-                    return (ok: false, html: "", name: mensaName);
-                }
-            }).ToArray();
-
-            var results = await Task.WhenAll(tasks);
-
-            var dict = new Dictionary<string, string>();
-            foreach (var r in results)
-            {
-                if (!r.ok)
-                {
-                    DownloadError = true;
-                    continue;
-                }
-
-                // Achtung: kann kollidieren, wenn 2 Mensen identisches HTML liefern
-                // Dann lieber dict[r.name] = r.html; (empfohlen)
-                if (!dict.ContainsKey(r.html))
-                    dict.Add(r.html, r.name);
+                catch (Exception) { DownloadError = true; return null; }
             }
+            var requests = days.SelectMany(day => Mensen.Select(mensa => FetchAsync(mensa.Key, mensa.Value, day))).ToArray();
+            async Task<(string Mensa, DateTime Date, string Html, int MensaId)?> FetchEnglishAsync(string name, int id, DateTime day)
+            {
+                try
+                {
+                    await concurrency.WaitAsync(budget.Token);
+                    try
+                    {
+                        var uri = new Uri($"https://www.studierendenwerk-aachen.de/en/food/?msp_mensa={id}&msp_day={day:yyyy-MM-dd}");
+                        return (name, day.Date, await _http.GetStringAsync(uri, budget.Token), id);
+                    }
+                    finally { concurrency.Release(); }
+                }
+                catch (Exception) { return null; } // English is optional; German import must remain usable.
+            }
+            var englishRequests = englishPages == null
+                ? Array.Empty<Task<(string Mensa, DateTime Date, string Html, int MensaId)?>>()
+                : days.SelectMany(day => Mensen.Keys.Select(name => FetchEnglishAsync(name, EnglishMensaIds[name], day))).ToArray();
+            var responses = await Task.WhenAll(requests);
+            var englishResponses = await Task.WhenAll(englishRequests);
+            if (englishPages != null)
+                foreach (var response in englishResponses)
+                    if (response.HasValue)
+                    {
+                        var page = response.Value;
+                        englishPages[(page.Mensa, page.Date)] = (page.Html, page.MensaId);
+                    }
+            var results = responses.Where(response => response.HasValue).Select(response => response.GetValueOrDefault()).ToList();
 
             if (DownloadError)
                 await dialogService.ShowErrorAsync(AppRessources.DownloadFail);
 
-            return dict;
+            return results;
         }
     }
 

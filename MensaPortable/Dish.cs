@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text.RegularExpressions;
+using System.Globalization;
 
 namespace MensaPortable
 {
@@ -36,8 +37,22 @@ namespace MensaPortable
     public partial class Dish
     {
         public string Name { get; set; }
+        public string NameEnglish { get; set; }
+        public string GetLocalizedName(CultureInfo culture) =>
+            culture?.TwoLetterISOLanguageName == "en" && !string.IsNullOrWhiteSpace(NameEnglish) ? NameEnglish : Name;
         //public double Price { get; set; }
         public string Price { get; set; }
+        public decimal? StudentPrice { get; set; }
+        public decimal? StaffPrice { get; set; }
+        public decimal? GuestPrice { get; set; }
+        // Null denotes a legacy cache entry whose side-dish status came from Price.
+        public bool? SideDish { get; set; }
+        public string StudentPriceDisplay => SideDish.HasValue && !SideDish.Value
+            ? (StudentPrice.HasValue ? "Studierende: " + FormatPrice(StudentPrice.Value) : null)
+            : Price;
+        public string StaffPriceDisplay => StaffPrice.HasValue ? "Hochschulbeschäftigte: " + FormatPrice(StaffPrice.Value) : null;
+        public string GuestPriceDisplay => GuestPrice.HasValue ? "Externe: " + FormatPrice(GuestPrice.Value) : null;
+        private static string FormatPrice(decimal price) => price.ToString("0.00", CultureInfo.CurrentCulture) + " €";
         public string Kind { get; set; }
         public DateTime Date { get; set; }
         public string Mensa { get; set; }
@@ -50,7 +65,7 @@ namespace MensaPortable
 
         public Nutrition NutritionInfo { get; set; }
 
-        public bool IsSideDish => (Price == null);
+        public bool IsSideDish => SideDish ?? Price == null;
 
             
 

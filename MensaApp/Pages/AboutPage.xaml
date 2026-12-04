@@ -4,10 +4,11 @@
              xmlns:pageModels="clr-namespace:MensaApp.PageModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:res="clr-namespace:MensaApp.Resources.Strings"
+             xmlns:controls="clr-namespace:MensaApp.Pages.Controls"
              x:DataType="pageModels:AboutPageModel"
              x:Class="MensaApp.Pages.AboutPage"
              x:Name="AboutPg"
-             Title="{x:Static res:AppRessources.About}">
+             Title="{x:Static res:AppRessources.About}" BackgroundColor="{AppThemeBinding Light={StaticResource GlowLightBackground}, Dark={StaticResource GlowBackground}}">
 
     <!--<ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior
@@ -23,25 +24,26 @@
     <ContentPage.Resources>
         <ResourceDictionary>
 
-            <Color x:Key="SettingsBgLight">#F6F6F6</Color>
-            <Color x:Key="SettingsBgDark">#121212</Color>
+            <Color x:Key="SettingsBgLight">#F7F2FA</Color>
+            <Color x:Key="SettingsBgDark">#110E20</Color>
 
-            <Color x:Key="CardBgLight">#FFFFFF</Color>
-            <Color x:Key="CardBgDark">#1E1E1E</Color>
+            <Color x:Key="CardBgLight">#FFFBFF</Color>
+            <Color x:Key="CardBgDark">#302744</Color>
 
-            <Color x:Key="PrimaryTextLight">#111111</Color>
-            <Color x:Key="PrimaryTextDark">#FFFFFF</Color>
+            <Color x:Key="PrimaryTextLight">#281D37</Color>
+            <Color x:Key="PrimaryTextDark">#FAF7FF</Color>
 
-            <Color x:Key="SecondaryTextLight">#666666</Color>
-            <Color x:Key="SecondaryTextDark">#BBBBBB</Color>
+            <Color x:Key="SecondaryTextLight">#635672</Color>
+            <Color x:Key="SecondaryTextDark">#D6CCE9</Color>
 
-            <Color x:Key="SeparatorLight">#E5E5E5</Color>
-            <Color x:Key="SeparatorDark">#2A2A2A</Color>
+            <Color x:Key="SeparatorLight">#D8C7E4</Color>
+            <Color x:Key="SeparatorDark">#514168</Color>
 
             <!-- Styles -->
             <Style x:Key="SectionTitleStyle" TargetType="Label">
-                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontSize" Value="12"/>
                 <Setter Property="FontAttributes" Value="Bold"/>
+                <Setter Property="CharacterSpacing" Value="1"/>
                 <Setter Property="TextColor"
                 Value="{AppThemeBinding Light={StaticResource SecondaryTextLight},
                                         Dark={StaticResource SecondaryTextDark}}" />
@@ -49,8 +51,9 @@
             </Style>
 
             <Style x:Key="CardStyle" TargetType="Border">
-                <Setter Property="StrokeThickness" Value="0"/>
-                <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
+                <Setter Property="StrokeThickness" Value="1"/>
+                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SeparatorLight}, Dark={StaticResource SeparatorDark}}"/>
+                <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
                 <Setter Property="Background"
                 Value="{AppThemeBinding Light={StaticResource CardBgLight},
                                      Dark={StaticResource CardBgDark}}" />
@@ -76,20 +79,16 @@
                 <Setter Property="HeightRequest" Value="1"/>
                 <Setter Property="HorizontalOptions" Value="Fill"/>
                 <Setter Property="Background"
-                Value="{AppThemeBinding Light={StaticResource CardBgLight},
+                Value="{AppThemeBinding Light={StaticResource SeparatorLight},
                                      Dark={StaticResource CardBgDark}}" />
             </Style>
 
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- <ContentPage.BackgroundColor> -->
-    <!--     {AppThemeBinding Light={StaticResource SettingsBgLight}, -->
-    <!--             Dark={StaticResource SettingsBgDark}} -->
-    <!-- </ContentPage.BackgroundColor> -->
-
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
+    <Grid RowDefinitions="*,Auto">
+    <ScrollView Grid.Row="0">
+        <VerticalStackLayout Padding="18,16,18,24" Spacing="12">
 
             <!-- Section 1: Logo+Name -->
             <Image Source="mensarounded.png"
@@ -170,4 +169,6 @@
 
         </VerticalStackLayout>
     </ScrollView>
+    <controls:BottomNavigationView Grid.Row="1" SelectedRoute="about" />
+    </Grid>
 </ContentPage>
